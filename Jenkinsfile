@@ -6,12 +6,12 @@
 ENVIRONMENTS = [
   production: [
     branch       : 'main',
-    host         : '',   // the EC2 Elastic IP
+    host         : '3.209.219.230',
     user         : 'ec2-user',
-    sshCredential: 'shecancode-ec2-ssh',
-    appDir       : '/home/ec2-user/Stipend-Service',
+    sshCredential: 'scc-ec2-production-ssh', // the same server as the website
+    appDir       : '/home/ec2-user/backend/Stipend-Service',
     healthUrl    : 'http://127.0.0.1:8080/actuator/health',
-    publicUrl    : '',   // https://.../actuator/health once HTTPS is set up
+    publicUrl    : 'https://stipend-3-209-219-230.sslip.io/actuator/health',
   ],
 ]
 
