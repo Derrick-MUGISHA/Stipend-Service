@@ -7,6 +7,8 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.stipend.service.Controller.FinanceStipendController;
 import com.stipend.service.DTO.MonthlyStipendPageDTO;
+import com.stipend.service.changes.ChangeFeed;
+import com.stipend.service.changes.ChangesController;
 import com.stipend.service.service.FinanceStipendReadService;
 import com.stipend.service.service.FinanceStipendWorkflowService;
 import org.junit.jupiter.api.Test;
@@ -33,10 +35,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(controllers = FinanceStipendController.class)
-@Import(SecurityConfig.class)
+@WebMvcTest(controllers = {FinanceStipendController.class, ChangesController.class})
+@Import({SecurityConfig.class, ChangeFeed.class})
 @TestPropertySource(properties = {
         "app.jwt.secret=" + SecurityConfigTest.SECRET,
         "app.security.finance-roles=ADMIN,FINANCE",
@@ -78,6 +81,18 @@ class SecurityConfigTest {
             mockMvc.perform(get("/api/v1/stipends").header("Authorization", bearer(token(role))))
                     .andExpect(status().isForbidden());
         }
+    }
+
+    @Test
+    void onlyFinanceRolesCanAskWhatChanged() throws Exception {
+        for (String role : List.of("ROLE_ADMIN", "ROLE_FINANCE")) {
+            mockMvc.perform(get("/api/v1/changes").header("Authorization", bearer(token(role))))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.versions.stipends").isNumber());
+        }
+        mockMvc.perform(get("/api/v1/changes").header("Authorization", bearer(token("ROLE_STUDENT"))))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/changes")).andExpect(status().isUnauthorized());
     }
 
     @Test

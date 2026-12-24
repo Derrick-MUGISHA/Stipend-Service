@@ -449,6 +449,7 @@ The frontend can begin a finance stipend/policy read UI against the existing API
 | `GET /api/v1/cohorts/{cohortId}/stipends?year=&month=&status=` | Cohort records for a required year/month; optional status. Returns an array. |
 | `GET /api/v1/stipend-policies?programId=&cohortId=&enabled=` | Policy list; all filters optional. Returns an array with tiers. |
 | `GET /api/v1/stipend-policies/{policyId}` | One policy with its tiers. |
+| `GET /api/v1/changes` | Counters for `stipends` and `policies`, plus an `instance` id. A counter that moved means that data changed; a new `instance` (the service restarted) means re-read everything. Cheap enough to ask every few seconds. |
 | `PATCH /api/v1/stipends/{stipendId}/approve` | Approval transition; optional JSON body `{"comment":"..."}`. Requires an authenticated servlet principal. |
 | `PATCH /api/v1/stipends/{stipendId}/mark-paid` | Payment transition; JSON body such as `{"paymentReference":"PAY-123","paidAt":"2025-02-01T12:00:00Z"}`. Requires an authenticated servlet principal. |
 | `POST /api/v1/stipend-runs/{year}/{month}/calculate` | ADMIN or FINANCE. Recalculates one month that has ended (same as the nightly run), so data entered since then shows up now. `CALCULATED` stipends are recalculated; `APPROVED`, `PAID` and `CANCELLED` are never changed. Returns counts and the new run report. `400` for the current or a future month, `409` if another calculation of the month ran at the same moment. |
